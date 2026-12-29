@@ -1,0 +1,59 @@
+:root{--red:#7a1f2b;--navy:#173a4e;--cream:#f3efe2;--gold:#eda73b;--sage:#cfd6c4;--bh:56px}
+#banner{position:fixed;top:0;left:0;right:0;height:var(--bh);z-index:30;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--red);color:var(--cream);font-family:system-ui,sans-serif;box-shadow:0 2px 10px #0006}
+#banner a{color:inherit;text-decoration:none}
+#banner .brand{font:400 clamp(18px,2.6vw,24px) 'Young Serif',Georgia,serif;margin-right:auto;white-space:nowrap}
+#banner .links,#banner nav,#banner .soc{display:flex;align-items:center;gap:4px}
+#banner .links{gap:14px}
+#banner nav a,#banner .soc a{padding:6px 10px;border-radius:6px}
+#banner nav a:hover,#banner .soc a:hover{background:#ffffff26}
+#banner nav a[aria-current]{background:var(--cream);color:var(--red)}
+#banner .soc{padding-left:14px;border-left:1px solid #f3efe266;font-size:14px}
+#banner a:focus-visible,#menu:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#menu{display:none;font-size:22px;background:none;border:0;color:inherit;padding:4px 8px;cursor:pointer}
+@media(max-width:860px){
+  #menu{display:block}
+  #banner .links{display:none;position:absolute;top:var(--bh);left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 14px;background:var(--red)}
+  #banner.open .links{display:flex}
+  #banner nav{flex-direction:column}
+  #banner .soc{border:0;padding:8px 0 0;margin-top:8px;border-top:1px solid #f3efe244}
+}
+body.page{margin:0;background:var(--cream);color:var(--navy);font:18px/1.7 Georgia,serif}
+.wrap{max-width:780px;margin:0 auto;padding:calc(var(--bh) + 40px) 20px 80px}
+.wrap.wide{max-width:1200px}
+.t{font:400 clamp(32px,5vw,46px)/1.1 'Young Serif',Georgia,serif;margin:0 0 24px}
+.page button,.page input,.page textarea{font:inherit}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,280px) 1fr;gap:32px;align-items:start}
+.about img,.about .ph{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:var(--sage)}
+@media(max-width:640px){.about{grid-template-columns:1fr}}
+/* stats */
+.tabs{display:inline-flex;border:2px solid var(--navy);border-radius:8px;overflow:hidden;margin-bottom:32px}
+.tabs button{border:0;padding:8px 22px;background:none;color:var(--navy);cursor:pointer;font-family:system-ui,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--navy);color:var(--cream)}
+.big{font:400 clamp(56px,12vw,96px)/1 'Young Serif',Georgia,serif}
+.big small{font-size:.4em;color:#173a4eaa}
+.lbl{font-family:system-ui,sans-serif;margin:6px 0 14px}
+.bar{height:12px;background:var(--sage);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.key{font:14px system-ui,sans-serif;margin:40px 0 8px}
+.tl{position:relative;margin:0;padding:0 0 0 38px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:0;width:3px;background:var(--navy)}
+.tl li{position:relative;list-style:none;margin:0 0 28px}
+.tl li:before{content:"";position:absolute;left:-38px;top:8px;width:11px;height:11px;border-radius:50%;border:3px solid var(--navy);background:var(--cream)}
+.tl li.new:before{background:var(--gold)}
+.tl b{font:600 15px system-ui,sans-serif;display:block}
+/* photobook */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{border:2px solid var(--navy);border-radius:99px;padding:4px 14px;background:none;color:var(--navy);cursor:pointer;font:15px system-ui,sans-serif}
+.chips button[aria-pressed=true]{background:var(--navy);color:var(--cream)}
+.book{columns:3 260px;column-gap:16px;margin-top:24px}
+.book figure{break-inside:avoid;margin:0 0 16px}
+.book img{width:100%;display:block;border-radius:4px}
+.book figcaption{font-size:14px;font-style:italic;padding:4px 2px}
+/* contact */
+form{display:grid;gap:16px;font-family:system-ui,sans-serif}
+label{display:grid;gap:4px;font-size:15px}
+input,textarea{border:2px solid var(--navy);border-radius:6px;padding:10px 12px;background:#fff;color:var(--navy)}
+textarea{min-height:160px;resize:vertical}
+.go{justify-self:start;border:0;border-radius:6px;padding:10px 24px;background:var(--red);color:var(--cream);cursor:pointer}
+.go:disabled{opacity:.6}

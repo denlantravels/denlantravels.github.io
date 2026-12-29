@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denlan’s World Travels</title>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#173a4e;color:#f3efe2;font-family:system-ui,sans-serif}
+  svg{width:100%;height:100%;display:block;touch-action:none}
+  path{fill:#cfd6c4;stroke:#173a4e;stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
+  path.visited{fill:#eda73b}
+  path:hover{filter:brightness(1.15)}
+  header{position:fixed;top:calc(var(--bh) + 12px);left:16px;right:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:none}
+  h1{margin:0 auto 0 0;font:400 clamp(20px,4vw,34px) 'Young Serif',Georgia,serif;text-shadow:0 1px 6px #000a}
+  input,button{font:inherit;border:0;border-radius:6px;padding:8px 12px;background:#f3efe2;color:#173a4e;pointer-events:auto}
+  #zoom{position:fixed;right:16px;bottom:24px;display:grid;gap:6px}
+  #zoom button{font-size:20px;min-width:44px;cursor:pointer}
+  aside{position:fixed;top:var(--bh);bottom:0;right:0;width:min(420px,100%);box-sizing:border-box;padding:20px;overflow-y:auto;background:#f3efe2;color:#173a4e;box-shadow:-4px 0 20px #0006}
+  aside h2{font-family:'Young Serif',Georgia,serif;font-weight:400}
+  aside figure{margin:8px 0}
+  aside figcaption{font-size:14px;font-style:italic;white-space:normal}
+  aside img{width:100%;border-radius:4px;margin-top:8px}
+  aside article{border-left:3px solid #eda73b;padding-left:14px;margin-bottom:24px;white-space:pre-line}
+  #close{float:right;background:#173a4e;color:#f3efe2;cursor:pointer}
+  header a{pointer-events:auto;color:#f3efe2}
+  .empty{border:2px dashed #173a4e66;border-radius:6px;padding:24px;text-align:center}
+  #intro{position:fixed;left:16px;bottom:8px;right:80px;max-width:520px;margin:0;font-size:14px;text-shadow:0 1px 4px #000}
+  #status{position:fixed;left:16px;bottom:24px;margin:0}
+</style>
+</head>
+<body>
+<script src="site.js"></script>
+<svg aria-label="Country map"></svg>
+<header><h1></h1><a href="index.html">Back to world map</a></header>
+<p id="intro"></p>
+<div id="zoom">
+  <button id="in" aria-label="Zoom in">+</button>
+  <button id="out" aria-label="Zoom out">−</button>
+  <button id="reset" aria-label="Show whole country">⟲</button>
+</div>
+<p id="status">Loading map…</p>
+<aside hidden><button id="close">Close</button><h2></h2><div id="body"></div></aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<!-- The number on the end makes the browser load the newest places.js -->
+<script>document.write('<script src="places.js?v=' + Date.now() + '"><\/script>');</script>
+<script>
+const country = new URLSearchParams(location.search).get("c") || "Canada";
+const regions = VISITED[country]?.regions || {};
+const DATA = "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_50m_admin_1_states_provinces.geojson";
+const svg = d3.select("svg"), g = svg.append("g");
+const zoom = d3.zoom().scaleExtent([1, 60]).on("zoom", e => g.attr("transform", e.transform));
+svg.call(zoom);
+const $ = s => document.querySelector(s);
+$("h1").textContent = country;
+$("#intro").textContent = VISITED[country]?.intro || "";
+if (country === "Ireland") $("#intro").textContent += " County boundaries © OpenStreetMap contributors.";
+document.title = country + " | Denlan’s World Travels";
+let shapes;
+
+function draw() {
+  const [lon, lat] = d3.geoCentroid(shapes);
+  const projection = d3.geoAzimuthalEqualArea().rotate([-lon, -lat])
+    .fitExtent([[10, 120], [innerWidth - 10, innerHeight - 110]], shapes);
+  g.selectAll("path").data(shapes.features).join("path")
+    .attr("d", d3.geoPath(projection))
+    .classed("visited", d => d.properties.name in regions)
+    .on("click", (e, d) => show(d.properties.name))
+    .selectAll("title").data(d => [d]).join("title").text(d => d.properties.name);
+}
+
+function add(parent, tag, text) {
+  const el = parent.appendChild(document.createElement(tag));
+  if (text) el.textContent = text;
+  return el;
+}
+function show(name) {
+  $("aside h2").textContent = name;
+  const body = $("#body");
+  body.textContent = "";
+  const entry = regions[name];
+  if (!entry) add(body, "p", "Not visited yet.");
+  else entry.visits.forEach(v => {
+    const a = add(body, "article");
+    add(a, "h3", v.date);
+    add(a, "h4", "Story");
+    add(a, "p", v.story || "Story coming soon.").className = v.story ? "" : "empty";
+    add(a, "h4", "Pictures");
+    if (!v.photos?.length) add(a, "p", "Pictures coming soon.").className = "empty";
+    else v.photos.forEach(photo => {
+      // A photo can be just a file name, or a file name with a caption
+      const { src, caption } = typeof photo === "string" ? { src: photo } : photo;
+      const fig = add(a, "figure");
+      Object.assign(add(fig, "img"), { src, alt: caption || name + ", " + v.date, loading: "lazy" });
+      if (caption) add(fig, "figcaption", caption);
+    });
+  });
+  $("aside").hidden = false;
+}
+
+$("#in").onclick = () => svg.transition().call(zoom.scaleBy, 2);
+$("#out").onclick = () => svg.transition().call(zoom.scaleBy, .5);
+$("#reset").onclick = () => svg.transition().call(zoom.transform, d3.zoomIdentity);
+$("#close").onclick = () => $("aside").hidden = true;
+addEventListener("resize", () => { if (shapes) { draw(); svg.call(zoom.transform, d3.zoomIdentity); } });
+
+d3.json({ Germany: "germany.json", Ireland: "ireland.json" }[country] || DATA).then(data => {
+  const features = data.features.filter(f => f.properties.admin === country);
+  // Fix any shapes that are wound backwards
+  features.forEach(f => {
+    const geom = f.geometry;
+    (geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates).forEach(rings => {
+      if (d3.geoArea({ type: "Polygon", coordinates: rings }) > 2 * Math.PI) rings.forEach(r => r.reverse());
+    });
+  });
+  shapes = { type: "FeatureCollection", features };
+  draw();
+  $("#status").textContent = features.length ? "" : "No regions found for " + country + ".";
+}).catch(() => $("#status").textContent = "The map didn’t load. Refresh the page to try again.");
+</script>
+</body>
+</html>

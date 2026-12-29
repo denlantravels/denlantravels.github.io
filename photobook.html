@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photobook | Denlan’s World Travels</title>
+</head>
+<body class="page">
+<script src="site.js"></script>
+<main class="wrap wide">
+  <h1 class="t">Photobook</h1>
+  <div class="chips" id="c1" aria-label="Filter by country"></div>
+  <div class="chips" id="c2" aria-label="Filter by region"></div>
+  <div class="book" id="book"></div>
+</main>
+<script src="places.js"></script>
+<script>
+// Photos come straight from places.js, so adding a photo there adds it here.
+const items = [];
+const collect = (country, region, v) => (v.photos || []).forEach(p => items.push({ ...(typeof p === "string" ? { src: p } : p), country, region, date: v.date }));
+for (const [c, e] of Object.entries(VISITED)) {
+  (e.visits || []).forEach(v => collect(c, "", v));
+  for (const [r, re] of Object.entries(e.regions || {})) re.visits.forEach(v => collect(c, r, v));
+}
+let country = "", region = "";
+const el = (p, t, x) => { const n = p.appendChild(document.createElement(t)); if (x) n.textContent = x; return n; };
+function chips(box, names, cur, pick) {
+  box.textContent = "";
+  if (names.length < 2) return;
+  ["", ...names].forEach(n => { const b = el(box, "button", n || "All"); b.setAttribute("aria-pressed", n === cur); b.onclick = () => pick(n); });
+}
+function render() {
+  const countries = [...new Set(items.map(i => i.country))];
+  const regions = [...new Set(items.filter(i => i.country === country && i.region).map(i => i.region))];
+  chips(c1, countries, country, n => { country = n; region = ""; render(); });
+  chips(c2, regions, region, n => { region = n; render(); });
+  book.textContent = "";
+  const shown = items.filter(i => (!country || i.country === country) && (!region || i.region === region));
+  if (!shown.length) el(book, "p", "No photos yet.");
+  shown.forEach(i => {
+    const fig = el(book, "figure"), a = el(fig, "a");
+    a.href = i.src; a.target = "_blank";
+    Object.assign(el(a, "img"), { src: i.src, alt: i.caption || [i.region, i.country].filter(Boolean).join(", "), loading: "lazy" });
+    el(fig, "figcaption", i.caption || [i.region, i.country].filter(Boolean).join(", "));
+  });
+}
+render();
+</script>
+</body>
+</html>

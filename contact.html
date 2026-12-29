@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Denlan’s World Travels</title>
+</head>
+<body class="page">
+<script src="site.js"></script>
+<main class="wrap">
+  <h1 class="t">Contact</h1>
+  <form id="f">
+    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+    <label>Your name<input name="name" required></label>
+    <label>Your email<input name="email" type="email" required></label>
+    <label>Message<textarea name="message" required></textarea></label>
+    <button class="go">Send message</button>
+    <p id="msg" role="status"></p>
+  </form>
+  <p>Prefer email? Write to <a href="mailto:denlantravels@gmail.com">denlantravels@gmail.com</a>.</p>
+</main>
+<script>
+f.onsubmit = async e => {
+  e.preventDefault();
+  const b = f.querySelector(".go"); b.disabled = true; msg.textContent = "Sending…";
+  const d = Object.fromEntries(new FormData(f)); d._subject = "Message from denlantravels.github.io"; d._captcha = "false";
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/denlantravels@gmail.com", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(d) });
+    if (!r.ok) throw 0;
+    f.reset(); msg.textContent = "Thanks! Your message was sent.";
+  } catch { msg.textContent = "The message didn’t send. Please email denlantravels@gmail.com instead."; }
+  b.disabled = false;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats | Denlan’s World Travels</title>
+</head>
+<body class="page">
+<script src="site.js"></script>
+<main class="wrap">
+  <h1 class="t">Stats</h1>
+  <div class="tabs"><button id="tw" aria-pressed="true">The World</button><button id="tu" aria-pressed="false">USA</button></div>
+  <div class="big" id="big"></div>
+  <p class="lbl" id="lbl"></p>
+  <div class="bar"><i id="fill"></i></div>
+  <p class="key">Orange dot: something new that trip. Hollow dot: a return visit.</p>
+  <ol class="tl" id="tl"></ol>
+</main>
+<script>
+// To add a trip, add a line at the bottom of the list: ["Month Year", ["Place", "Place"]]
+const WORLD = [
+  ["April 2007", ["United States"]], ["March 2012", ["Mexico"]], ["June 2015", ["Finland", "Sweden"]],
+  ["March 2016", ["Jamaica", "Haiti"]], ["July 2018", ["Mexico"]], ["March 2023", ["Mexico", "Belize", "Honduras"]],
+  ["August 2024", ["The Bahamas"]], ["July 2025", ["Antigua & Barbuda"]], ["August 2025", ["Netherlands", "Belgium", "Germany"]],
+  ["August 2025", ["Canada"]], ["March 2026", ["Ireland", "Northern Ireland"]], ["May 2026", ["Norway", "Sweden", "Finland", "Estonia"]]];
+const USA = [
+  ["April 2007", ["Minnesota"]], ["March 2013", ["Nevada", "Arizona"]], ["June 2017", ["California"]], ["June 2018", ["Iowa"]],
+  ["July 2018", ["Wisconsin", "Illinois", "Indiana", "Ohio", "Pennsylvania", "Maryland", "Virginia", "Delaware"]],
+  ["June 2019", ["North Dakota"]], ["November 2020", ["Arizona"]], ["August 2021", ["South Carolina"]], ["March 2023", ["Florida"]],
+  ["July 2023", ["Wisconsin"]], ["August 2023", ["Wisconsin"]], ["July 2024", ["Wisconsin"]], ["August 2024", ["Florida"]],
+  ["March 2025", ["Arizona"]], ["August 2025", ["Wisconsin"]], ["October 2025", ["Wisconsin"]]];
+// Northern Ireland is part of the United Kingdom, so it counts as that one country
+const COUNTS_AS = { "Northern Ireland": "United Kingdom" };
+const SETS = { world: { trips: WORLD, total: 197, noun: "countries visited", of: "197 countries (195 UN members, Taiwan, and Kosovo)" },
+               usa: { trips: USA, total: 50, noun: "states visited", of: "50 states" } };
+function show(k) {
+  const { trips, total, noun } = SETS[k], seen = new Set();
+  tl.textContent = "";
+  trips.forEach(([date, places]) => {
+    const li = tl.appendChild(document.createElement("li")); let fresh = false;
+    places.forEach(p => { const u = k === "world" ? COUNTS_AS[p] || p : p; if (!seen.has(u)) { seen.add(u); fresh = true; } });
+    li.className = fresh ? "new" : "";
+    li.appendChild(document.createElement("b")).textContent = date;
+    li.append(places.join(", "));
+  });
+  big.innerHTML = seen.size + " <small>/ " + total + "</small>";
+  lbl.textContent = noun[0].toUpperCase() + noun.slice(1) + " (" + (seen.size / total * 100).toFixed(1) + "%)";
+  fill.style.width = seen.size / total * 100 + "%";
+  tw.setAttribute("aria-pressed", k === "world"); tu.setAttribute("aria-pressed", k === "usa");
+  history.replaceState(0, "", k === "usa" ? "#usa" : "#world");
+}
+tw.onclick = () => show("world"); tu.onclick = () => show("usa");
+show(location.hash === "#usa" ? "usa" : "world");
+</script>
+</body>
+</html>
